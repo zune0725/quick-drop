@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickDrop</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>QuickDrop</h1>
+    <p>Share files between your phone and laptop.</p>
+
+    <section>
+      <h2>Send a file</h2>
+
+      <label for="destinationSelect">Send to:</label>
+      <select id="destinationSelect">
+        <option value="" selected disabled>Choose your other device</option>
+        <option value="windows-laptop">My Windows laptop</option>
+        <option value="iphone-ipad">My iPhone or iPad</option>
+      </select>
+
+      <label for="fileInput">Choose a file:</label>
+      <input id="fileInput" type="file">
+
+      <p id="fileName">No file selected</p>
+      <p id="fileSize">Size: N/A</p>
+
+      <button id="sendButton" type="button" disabled>Send file</button>
+      <p id="status"></p>
+    </section>
+
+    <section>
+      <h2>Recent transfers</h2>
+      <p>Files you send or receive will appear here.</p>
+    </section>
+
+    <p id="backendNote">
+      File selection works. Cloud transfer needs to be connected before files can move between devices.
+    </p>
+  </main>
+</body>
+</html>
