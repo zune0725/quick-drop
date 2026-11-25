@@ -1,2 +1,3 @@
 # quick-drop
-A webapp for quick sharing of files between any devices.
+A web app for quick sharing of files between any devices.
+
