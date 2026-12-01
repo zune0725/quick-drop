@@ -1,59 +1,129 @@
-const input = document.querySelector("#fileInput");
-const fileName = document.querySelector("#fileName");
-const fileSize = document.querySelector("#fileSize");
-const destinationSelect = document.querySelector("#destinationSelect");
+const createCodeButton = document.querySelector("#createCodeButton");
+const codeDisplay = document.querySelector("#codeDisplay");
+const codeInput = document.querySelector("#codeInput");
+const connectButton = document.querySelector("#connectButton");
+const connectionStatus = document.querySelector("#connectionStatus");
+const fileInput = document.querySelector("#fileInput");
 const sendButton = document.querySelector("#sendButton");
-const status = document.querySelector("#status");
+const sendStatus = document.querySelector("#sendStatus");
+const receiveStatus = document.querySelector("#receiveStatus");
+const receivedFiles = document.querySelector("#receivedFiles");
 
-function formatFileSize(bytes) {
-  if (bytes < 1024) {
-    return bytes + B;
+let peer;
+let connection;
+let receivingFile;
+let fileChunks = [];
+let receivedSize = 0;
+
+function makeCode() {
+  let code = "";
+
+  for (let i = 0; i < 4; i++) {
+    code += Math.floor(Math.random() * 9) + 1;
   }
 
-  const units = ["KB", "MB", "GB"];
-  let size = bytes / 1024;
-  let unitIndex = 0;
-
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024;
-    unitIndex++;
-  }
-
-  return size.toFixed(1) + " " + units[unitIndex]
+  return code;
 }
 
-function updateFileInfo() {
-  const file = input.files[0];
-
-  if (file) {
-    fileName.textContent = file.name;
-    fileSize.textContent = 'Size: ' + formatFileSize(file.size);
-  } else {
-    fileName.textContent = "No file selected";
-    fileSize.textContent = "Size: N/A";
-  }
-
-  sendButton.disabled = !file || !destinationSelect.value;
-  status.textContent = "";
+function updateSendButton() {
+  sendButton.disabled =
+    !fileInput.files[0] || !connection || !connection.open;
 }
 
-function sendFile() {
-  const file = input.files[0];
+function createConnectionCode() {
+  peer = new Peer(makeCode());
 
-  if (!file) {
-    status.textContent = "Please choose a file first.";
+  peer.on("open", function (code) {
+    codeDisplay.textContent = code;
+    connectionStatus.textContent = "Code ready.";
+  });
+
+  peer.on("connection", setUpConnection);
+}
+
+function connectToDevice() {
+  peer = new Peer();
+
+  peer.on("open", function () {
+    connection = peer.connect(codeInput.value.trim());
+    setUpConnection(connection);
+  });
+}
+
+function setUpConnection(fileConnection) {
+  connection = fileConnection;
+
+  connection.on("open", function () {
+    connectionStatus.textContent = "Connected.";
+    updateSendButton();
+  });
+
+  connection.on("data", receiveFileData);
+}
+
+async function sendFile() {
+  const file = fileInput.files[0];
+
+  sendButton.disabled = true;
+  sendStatus.textContent = "Sending...";
+
+  connection.send({
+    type: "file-start",
+    name: file.name,
+    size: file.size,
+    contentType: file.type
+  });
+
+  const chunkSize = 16 * 1024;
+
+  for (let start = 0; start < file.size; start += chunkSize) {
+    const chunk = await file.slice(start, start + chunkSize).arrayBuffer();
+    connection.send(chunk);
+  }
+
+  sendStatus.textContent = "File sent.";
+  updateSendButton();
+}
+
+function receiveFileData(data) {
+  if (data.type === "file-start") {
+    receivingFile = data;
+    fileChunks = [];
+    receivedSize = 0;
+    receiveStatus.textContent = "Receiving " + data.name + "...";
+
+    if (data.size === 0) {
+      finishReceiving();
+    }
+
     return;
   }
 
-  if (!destinationSelect.value) {
-    status.textContent = "Please choose the receiving device.";
-    return;
-  }
+  fileChunks.push(data);
+  receivedSize += data.byteLength;
 
-  const destination = destinationSelect.options[destinationSelect.selectedIndex].text;
-  status.textContent = `Ready to send ${file.name} to ${destination}. Cloud transfer is not connected yet.`;
+  if (receivedSize >= receivingFile.size) {
+    finishReceiving();
+  }
 }
 
-input.addEventListener("change", updateFileInfo);
-destinationSelect.addEventListener("change", updateFileInfo);
+function finishReceiving() {
+  const file = receivingFile;
+  const blob = new Blob(fileChunks, { type: file.contentType });
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+  link.download = file.name;
+  link.textContent = "Download " + file.name;
+  receivedFiles.append(link);
+
+  receiveStatus.textContent = "File received.";
+  receivingFile = null;
+  fileChunks = [];
+  receivedSize = 0;
+}
+
+fileInput.addEventListener("change", updateSendButt on);
+createCodeButton.addEventListener("click", createConnectionCode);
+connectButton.addEventListener("click", connectToDevice);
 sendButton.addEventListener("click", sendFile);
