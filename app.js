@@ -123,7 +123,7 @@ function finishReceiving() { // Create a Blob from the received file chunks and 
   receivedSize = 0;
 }
 
-fileInput.addEventListener("change", updateSendButt on);
+fileInput.addEventListener("change", updateSendButton);
 createCodeButton.addEventListener("click", createConnectionCode);
 connectButton.addEventListener("click", connectToDevice);
 sendButton.addEventListener("click", sendFile);
