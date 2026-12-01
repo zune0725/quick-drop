@@ -11,14 +11,12 @@ section {
 }
 
 label,
-select,
 input,
 button {
   display: block;
   margin: 8px 0;
 }
 
-select,
 input {
   max-width: 100%;
 }
@@ -31,14 +29,22 @@ button:disabled {
   cursor: not-allowed;
 }
 
-#status {
+#connectionCode {
+  font-weight: bold;
+}
+
+#connectionStatus,
+#sendStatus,
+#receiveStatus {
   min-height: 1.5em;
 }
 
-#backendNote {
-  margin-top: 28px;
-  color: #555;
-  font-size: 0.9em;
+#receivedFiles {
+  padding-left: 20px;
+}
+
+#receivedFiles li {
+  margin: 10px 0;
 }
 
 @media (max-width: 480px) {
