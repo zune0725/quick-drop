@@ -5,41 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickDrop</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <main>
     <h1>QuickDrop</h1>
-    <p>Share files between your phone and laptop.</p>
 
     <section>
-      <h2>Send a file</h2>
+      <h2>Connect</h2>
+      <button id="createCodeButton" type="button">Create code</button>
+      <p>Your code: <strong id="codeDisplay"></strong></p>
 
-      <label for="destinationSelect">Send to:</label>
-      <select id="destinationSelect">
-        <option value="" selected disabled>Choose your other device</option>
-        <option value="windows-laptop">My Windows laptop</option>
-        <option value="iphone-ipad">My iPhone or iPad</option>
-      </select>
+      <label for="codeInput">Other device's code</label>
+      <input id="codeInput" type="text" inputmode="numeric" maxlength="4">
+      <button id="connectButton" type="button">Connect</button>
+      <p id="connectionStatus"></p>
+    </section>
 
-      <label for="fileInput">Choose a file:</label>
+    <section>
+      <h2>Send</h2>
       <input id="fileInput" type="file">
-
-      <p id="fileName">No file selected</p>
-      <p id="fileSize">Size: N/A</p>
-
       <button id="sendButton" type="button" disabled>Send file</button>
-      <p id="status"></p>
+      <p id="sendStatus"></p>
     </section>
 
     <section>
-      <h2>Recent transfers</h2>
-      <p>Files you send or receive will appear here.</p>
+      <h2>Receive</h2>
+      <p id="receiveStatus"></p>
+      <ul id="receivedFiles"></ul>
     </section>
-
-    <p id="backendNote">
-      File selection works. Cloud transfer needs to be connected before files can move between devices.
-    </p>
   </main>
 </body>
 </html>
