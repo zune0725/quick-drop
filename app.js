@@ -9,13 +9,13 @@ const sendStatus = document.querySelector("#sendStatus");
 const receiveStatus = document.querySelector("#receiveStatus");
 const receivedFiles = document.querySelector("#receivedFiles");
 
-let peer;
-let connection;
-let receivingFile;
-let fileChunks = [];
-let receivedSize = 0;
+let peer; // PeerJS instance
+let connection; // DataConnection instance
+let receivingFile; // Object to hold the file being received
+let fileChunks = []; // Array to hold the received file chunks
+let receivedSize = 0; //
 
-function makeCode() {
+function makeCode() { // Generate a random 4-digit code
   let code = "";
 
   for (let i = 0; i < 4; i++) {
@@ -25,12 +25,12 @@ function makeCode() {
   return code;
 }
 
-function updateSendButton() {
+function updateSendButton() {// Enable or disable the send button based on file selection and connection status
   sendButton.disabled =
     !fileInput.files[0] || !connection || !connection.open;
 }
 
-function createConnectionCode() {
+function createConnectionCode() {// Create a new PeerJS instance with a random code and set up event listeners for connection events
   peer = new Peer(makeCode());
 
   peer.on("open", function (code) {
@@ -41,7 +41,7 @@ function createConnectionCode() {
   peer.on("connection", setUpConnection);
 }
 
-function connectToDevice() {
+function connectToDevice() { // Create a new PeerJS instance and connect to the peer with the code entered by the user
   peer = new Peer();
 
   peer.on("open", function () {
@@ -50,7 +50,7 @@ function connectToDevice() {
   });
 }
 
-function setUpConnection(fileConnection) {
+function setUpConnection(fileConnection) { // Set up event listeners for the data connection and update the connection status
   connection = fileConnection;
 
   connection.on("open", function () {
@@ -61,7 +61,7 @@ function setUpConnection(fileConnection) {
   connection.on("data", receiveFileData);
 }
 
-async function sendFile() {
+async function sendFile() { // Send the selected file in chunks over the data connection
   const file = fileInput.files[0];
 
   sendButton.disabled = true;
@@ -76,7 +76,7 @@ async function sendFile() {
 
   const chunkSize = 16 * 1024;
 
-  for (let start = 0; start < file.size; start += chunkSize) {
+  for (let start = 0; start < file.size; start += chunkSize) { // Send the file in chunks of 16KB
     const chunk = await file.slice(start, start + chunkSize).arrayBuffer();
     connection.send(chunk);
   }
@@ -85,7 +85,7 @@ async function sendFile() {
   updateSendButton();
 }
 
-function receiveFileData(data) {
+function receiveFileData(data) { // Handle incoming data from the data connection, either starting a new file transfer or receiving file chunks
   if (data.type === "file-start") {
     receivingFile = data;
     fileChunks = [];
@@ -102,12 +102,12 @@ function receiveFileData(data) {
   fileChunks.push(data);
   receivedSize += data.byteLength;
 
-  if (receivedSize >= receivingFile.size) {
+  if (receivedSize >= receivingFile.size) { // If the received size matches or exceeds the expected file size, finalize the file reception
     finishReceiving();
   }
 }
 
-function finishReceiving() {
+function finishReceiving() { // Create a Blob from the received file chunks and create a download link for the user
   const file = receivingFile;
   const blob = new Blob(fileChunks, { type: file.contentType });
   const link = document.createElement("a");
