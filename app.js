@@ -30,6 +30,30 @@ function updateSendButton() {// Enable or disable the send button based on file 
     !fileInput.files[0] || !connection || !connection.open;
 }
 
+function getPeerErrorMessage(err){ // Return a user-friendly error message based on the PeerJS error type
+  switch (type){ 
+    case "network":
+    case "server-error":
+    case "socket-error":
+    case "socket-closed":
+     return "Network error. Please check your connection and try again.";
+
+    case "peer-unavailable":
+      return "The peer is unavailable. Please check the code and try again.";
+
+    case "disconnected":
+      return "Disconnected from the server. Please try again."; 
+    
+    case "invalid-id":
+      return "Invalid code. Please check the code and try again.";  
+    
+    default:
+      return "An unknown error occurred. Please try again.";
+  }
+  
+
+}
+
 function createConnectionCode() {// Create a new PeerJS instance with a random code and set up event listeners for connection events
   peer = new Peer(makeCode());
 
@@ -39,6 +63,15 @@ function createConnectionCode() {// Create a new PeerJS instance with a random c
   });
 
   peer.on("connection", setUpConnection);
+
+  peer.on("error", (err) => {
+    console.error("PeerJS error:", err.type, err);
+    connectionStatus.textContent = getPeerErrorMessage(err.type);
+    connection = null;
+    updateSendButton();
+    
+
+  })
 }
 
 function connectToDevice() { // Create a new PeerJS instance and connect to the peer with the code entered by the user
@@ -48,6 +81,15 @@ function connectToDevice() { // Create a new PeerJS instance and connect to the 
     connection = peer.connect(codeInput.value.trim());
     setUpConnection(connection);
   });
+
+  peer.on("error", (err) => {
+    console.error("PeerJS error:", err.type, err);
+    connectionStatus.textContent = getPeerErrorMessage(err.type);
+    connection = null;
+    updateSendButton();
+    
+
+  })
 }
 
 function setUpConnection(fileConnection) { // Set up event listeners for the data connection and update the connection status
@@ -114,8 +156,8 @@ function finishReceiving() { // Create a Blob from the received file chunks and 
 
   link.href = URL.createObjectURL(blob);
   link.download = file.name;
-  link.textContent = "Download " + file.name;
-  receivedFiles.append(link);
+  link.textContent = file.name;
+  receivedFiles.replaceChildren(link);
 
   receiveStatus.textContent = "File received.";
   receivingFile = null;
